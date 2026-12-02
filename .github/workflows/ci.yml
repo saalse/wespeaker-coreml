@@ -15,9 +15,19 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Tests (the model test is skipped without WESPEAKER_MODEL)
+      - name: Download the model from Hugging Face
+        run: |
+          base=https://huggingface.co/saalse/wespeaker-resnet293-lm-coreml/resolve/main/WeSpeakerResNet293LM.mlpackage
+          for f in Manifest.json Data/com.apple.CoreML/model.mlmodel Data/com.apple.CoreML/weights/weight.bin; do
+            curl -fsSL --retry 3 --create-dirs -o "$RUNNER_TEMP/WeSpeakerResNet293LM.mlpackage/$f" "$base/$f"
+          done
+      - name: Tests, with the model on the CPU and GPU (the runner has no Neural Engine)
+        env:
+          WESPEAKER_MODEL: ${{ runner.temp }}/WeSpeakerResNet293LM.mlpackage
         run: swift test
       - name: Tests on an iOS simulator
+        env:
+          TEST_RUNNER_WESPEAKER_MODEL: ${{ runner.temp }}/WeSpeakerResNet293LM.mlpackage
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; print(next(x['udid'] for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           xcodebuild test -scheme WeSpeakerCoreML-Package -destination "id=$udid" -quiet
