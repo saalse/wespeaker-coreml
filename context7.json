@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "WeSpeaker Core ML",
+  "description": "Swift package for on-device AI speaker embeddings on the Apple Neural Engine (ANE, Apple's NPU): WeSpeaker ResNet293-LM converted to Core ML, for speaker verification, recognition of enrolled people and diarization clustering on iOS and macOS.",
+  "excludeFolders": [
+    "Tests",
+    ".github"
+  ],
+  "rules": [
+    "Load the model with `try await WeSpeaker.load()`. It downloads the Core ML package from Hugging Face once and caches it. Use `WeSpeaker(modelURL:)` for a bundled .mlpackage or .mlmodelc.",
+    "Compare voices with `WeSpeaker.similarity(a, b)` on embeddings from `embedding(contentsOf:)` or `embedding(of:)` (16 kHz mono Float samples). Higher means the same speaker. Set the threshold on your own audio.",
+    "To recognise enrolled people, build one print per person with `WeSpeaker.voiceprint(_:)` and call `WeSpeaker.bestMatch(for:in:threshold:)` against all prints, not a threshold on one print.",
+    "The model sees exactly 3 s per prediction. Longer audio is cut into 3 s windows and averaged. Turns under about 1.5 s give unreliable embeddings."
+  ]
+}

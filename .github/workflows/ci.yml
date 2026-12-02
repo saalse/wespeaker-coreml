@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests (the model test is skipped without WESPEAKER_MODEL)
+        run: swift test
+      - name: Tests on an iOS simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c "import json, sys; d = json.load(sys.stdin)['devices']; print(next(x['udid'] for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -scheme WeSpeakerCoreML-Package -destination "id=$udid" -quiet
+      - name: Build the iPhone bench app
+        run: xcodebuild build -project Examples/SpeakerBenchApp/SpeakerBenchApp.xcodeproj -scheme SpeakerBench -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
