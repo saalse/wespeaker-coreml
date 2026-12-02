@@ -73,12 +73,18 @@ and load it with `WeSpeaker(modelURL:)`. Raw samples work too: `model.embedding(
 
 - **Accuracy:** VoxCeleb1-O EER 0.617% on the Neural Engine, GPU and CPU alike, the same as PyTorch on
   the same 3 s windows (0.612%)
-- **Speed on the Neural Engine,** per 3 s window: iPhone 16 11.8 ms (253× real time), iPhone 13 Pro
-  15.0 ms (201×), M1 Pro 16.9 ms (177×). End to end with file reading and fbank: 207×, 154× and 143×.
-  Median of 30 runs on idle devices, measured with `speaker-bench` and the same code on iPhone.
 - **Placement:** 100% of the graph on the Neural Engine. Keep the default `.cpuAndNeuralEngine`: on
-  iPhone the GPU is slower than the CPU. The first load takes 2.5 to 5 s while Core ML compiles for
+  iPhone the GPU is slower than the CPU. The first load takes 2.5 to 8.5 s while Core ML compiles for
   the Neural Engine, later loads about 0.1 s.
+- **Speed on the Neural Engine,** median of 30 runs on idle devices, measured with `speaker-bench` and
+  the same code on iPhone. End to end includes file reading and fbank.
+
+| Device | Per 3 s window | End to end |
+|---|---|---|
+| M6 | 4.9 ms (612× real time) | 490× |
+| iPhone 16 | 11.8 ms (253×) | 207× |
+| iPhone 13 Pro | 15.0 ms (201×) | 154× |
+| M1 Pro | 16.9 ms (177×) | 143× |
 
 The evaluation, the conversion script and the pitfalls found on the way are on the
 [model card](https://huggingface.co/saalse/wespeaker-resnet293-lm-coreml).
